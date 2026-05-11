@@ -10,12 +10,14 @@ import { RegisterDto } from './dtos/register.dto';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dtos/signin.dto';
 import type { Response } from 'express';
+import { Public } from './decorators/public.decorator';
 
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('/register')
+  @Public()
   async register(
     @Body() body: RegisterDto,
     @Res({ passthrough: true }) res: Response,
@@ -26,6 +28,7 @@ export class AuthController {
   }
 
   @Post('/signin')
+  @Public()
   @HttpCode(HttpStatus.OK)
   async signin(
     @Body() body: SignInDto,

@@ -4,9 +4,13 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { WorkspaceModule } from './workspace/workspace.module';
 import { BoardModule } from './board/board.module';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { TasksModule } from './tasks/tasks.module';
+import { AuditModule } from './audit/audit.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
   imports: [
@@ -31,14 +35,20 @@ import { BoardModule } from './board/board.module';
         synchronize: true,
       }),
     }),
-
+    // Event Emitter Intialization
+    EventEmitterModule.forRoot({
+      wildcard: true,
+    }),
     // App modules
     UsersModule,
     WorkspaceModule,
     BoardModule,
+    TasksModule,
+    AuditModule,
   ],
   controllers: [AppController],
   providers: [
+    // Validation Pipe for Class Validators
     AppService,
     {
       provide: APP_PIPE,
@@ -46,6 +56,11 @@ import { BoardModule } from './board/board.module';
         whitelist: true,
         forbidNonWhitelisted: true,
       }),
+    },
+    // Using the Authintication guard for the whole app
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
     },
   ],
 })
